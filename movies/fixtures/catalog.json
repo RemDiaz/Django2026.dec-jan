@@ -1,0 +1,40 @@
+[
+    {
+        "model": "movies.genre",
+        "pk": 1,
+        "fields": {
+            "name": "Драма"
+        }
+    },
+    {
+        "model": "movies.genre",
+        "pk": 2,
+        "fields": {
+            "name": "Фантастика"
+        }
+    },
+    {
+        "model": "movies.movie",
+        "pk": 7,
+        "fields": {
+            "title": "Ла-ла Ленд",
+            "genres": [1],
+            "year": 2016,
+            "duration_min": 126,
+            "is_series": false,
+            "archived": false
+        }
+    },
+    {
+        "model": "movies.movie",
+        "pk": 8,
+        "fields": {
+            "title": "Arcane",
+            "genres": [1, 2],
+            "year": 2021,
+            "duration_min": 45,
+            "is_series": true,
+            "archived": false
+        }
+    }
+]
