@@ -4,6 +4,7 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from django_filters.rest_framework import DjangoFilterBackend
 from .filters import MovieFilter
+from rest_framework.filters import SearchFilter
 
 from .models import Movie, Review
 from .serializers import MovieSerializer, ReviewSerializer
@@ -20,8 +21,9 @@ class MovieViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = MovieSerializer
     permission_classes = [AllowAny]
     pagination_class = MoviePagination
-    filter_backends = [DjangoFilterBackend]
+    filter_backends = [DjangoFilterBackend, SearchFilter]
     filterset_class = MovieFilter
+    search_fields = ["title"]
 
 class ReviewViewSet(
     mixins.ListModelMixin,
