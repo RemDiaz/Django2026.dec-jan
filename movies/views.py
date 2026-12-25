@@ -5,6 +5,8 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from django_filters.rest_framework import DjangoFilterBackend
 from .filters import MovieFilter
 from rest_framework.filters import SearchFilter
+from django.utils.timezone import localdate
+from rest_framework.decorators import action
 
 from .models import Movie, Review
 from .serializers import MovieSerializer, ReviewSerializer
@@ -24,6 +26,20 @@ class MovieViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = [DjangoFilterBackend, SearchFilter]
     filterset_class = MovieFilter
     search_fields = ["title"]
+    def get_queryset(self):
+        movies = super().get_queryset()
+
+        if self.action == "recent":
+            return movies.filter(
+                year=localdate().year,
+                is_series=False
+            )
+
+        return movies
+
+    @action(detail=False, methods=["get"])
+    def recent(self, request):
+        return self.list(request)
 
 class ReviewViewSet(
     mixins.ListModelMixin,

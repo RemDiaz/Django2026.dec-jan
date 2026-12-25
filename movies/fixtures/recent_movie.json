@@ -1,0 +1,14 @@
+[
+  {
+    "model": "movies.movie",
+    "pk": 18,
+    "fields": {
+      "title": "Проект «Конец света»",
+      "genres": [2],
+      "year": 2026,
+      "duration_min": 156,
+      "is_series": false,
+      "archived": false
+    }
+  }
+]
