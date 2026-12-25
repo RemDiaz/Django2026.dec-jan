@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'movies.apps.MoviesConfig',
     'django_filters',
+    'simple_history',
 ]
 
 MIDDLEWARE = [

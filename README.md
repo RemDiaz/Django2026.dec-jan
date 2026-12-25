@@ -8,6 +8,8 @@
 
 - asgiref==3.14.0
 - Django==5.2.20
+- django-filter==26.2
+- django-simple-history==3.13.0
 - djangorestframework==3.18.3
 - sqlparse==0.6.1
 - tzdata==2026.6
@@ -37,6 +39,7 @@ python -c "from django.core.management.utils import get_random_secret_key; print
 ```powershell
 python manage.py migrate
 python manage.py loaddata catalog extra_movies
+python manage.py populate_history movies.Movie
 ```
 
 ## Создание администратора
@@ -294,3 +297,36 @@ python manage.py runserver
 
 Если подходящие записи отсутствуют, сервер возвращает
 статус 200 OK и пустой список в поле `results`.
+
+
+## 7. Сохранение истории изменений
+
+Для хранения истории изменений фильмов и сериалов используется
+библиотека django-simple-history.
+
+После первоначальной загрузки демонстрационных данных необходимо
+создать исходные версии фильмов:
+
+```bash
+python manage.py populate_history movies.Movie
+```
+
+### Проверка истории изменений
+
+1. Войти в административную панель под суперпользователем.
+2. Открыть фильм «Драйв» с id=11.
+3. Изменить продолжительность фильма со 100 до 105 минут.
+4. Сохранить изменения.
+5. Открыть раздел «История».
+
+Адрес редактирования фильма:
+
+http://127.0.0.1:8000/admin/movies/movie/11/change/
+
+Адрес истории изменений:
+
+http://127.0.0.1:8000/admin/movies/movie/11/history/
+
+Ожидаемый результат — в истории фильма отображаются предыдущая
+и новая продолжительность, дата изменения и пользователь,
+выполнивший редактирование.

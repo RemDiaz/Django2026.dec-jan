@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from simple_history.models import HistoricalRecords
 
 class Genre(models.Model):
 
@@ -23,6 +24,8 @@ class Movie(models.Model):
     duration_min = models.PositiveIntegerField()
     is_series = models.BooleanField(default=False)
     archived = models.BooleanField(default=False)
+    
+    history = HistoricalRecords()
 
     def __str__(self):
         return f"{self.title} ({self.year})"
