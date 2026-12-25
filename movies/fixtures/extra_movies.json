@@ -1,0 +1,110 @@
+[
+  {
+    "model": "movies.movie",
+    "pk": 9,
+    "fields": {
+      "title": "Бегущий по лезвию",
+      "genres": [2],
+      "year": 1982,
+      "duration_min": 117,
+      "is_series": false,
+      "archived": true
+    }
+  },
+  {
+    "model": "movies.movie",
+    "pk": 10,
+    "fields": {
+      "title": "Бегущий по лезвию",
+      "genres": [2],
+      "year": 2017,
+      "duration_min": 164,
+      "is_series": false,
+      "archived": false
+    }
+  },
+  {
+    "model": "movies.movie",
+    "pk": 11,
+    "fields": {
+      "title": "Драйв",
+      "genres": [1],
+      "year": 2011,
+      "duration_min": 100,
+      "is_series": false,
+      "archived": false
+    }
+  },
+  {
+    "model": "movies.movie",
+    "pk": 12,
+    "fields": {
+      "title": "Интерстеллар",
+      "genres": [1, 2],
+      "year": 2014,
+      "duration_min": 169,
+      "is_series": false,
+      "archived": false
+    }
+  },
+  {
+    "model": "movies.movie",
+    "pk": 13,
+    "fields": {
+      "title": "Дневник памяти",
+      "genres": [1],
+      "year": 2004,
+      "duration_min": 123,
+      "is_series": false,
+      "archived": false
+    }
+  },
+  {
+    "model": "movies.movie",
+    "pk": 14,
+    "fields": {
+      "title": "Мартовские иды",
+      "genres": [1],
+      "year": 2011,
+      "duration_min": 101,
+      "is_series": false,
+      "archived": false
+    }
+  },
+  {
+    "model": "movies.movie",
+    "pk": 15,
+    "fields": {
+      "title": "Валентинка",
+      "genres": [1],
+      "year": 2010,
+      "duration_min": 112,
+      "is_series": false,
+      "archived": false
+    }
+  },
+  {
+    "model": "movies.movie",
+    "pk": 16,
+    "fields": {
+      "title": "Игра на понижение",
+      "genres": [1],
+      "year": 2015,
+      "duration_min": 130,
+      "is_series": false,
+      "archived": false
+    }
+  },
+  {
+    "model": "movies.movie",
+    "pk": 17,
+    "fields": {
+      "title": "Человек на Луне",
+      "genres": [1],
+      "year": 2018,
+      "duration_min": 141,
+      "is_series": false,
+      "archived": false
+    }
+  }
+]

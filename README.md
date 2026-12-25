@@ -36,7 +36,7 @@ python -c "from django.core.management.utils import get_random_secret_key; print
 
 ```powershell
 python manage.py migrate
-python manage.py loaddata catalog
+python manage.py loaddata catalog extra_movies
 ```
 
 ## Создание администратора
@@ -175,3 +175,20 @@ Ran 4 tests
 
 OK
 ```
+
+## Проверка пагинации каталога
+
+Каталог фильмов и сериалов доступен без авторизации.
+На одной странице отображается не более 10 объектов.
+
+Сортировка выполняется по названию и идентификатору.
+
+| Метод | Адрес | Ожидаемый результат |
+|---|---|---|
+| GET | /api/movies/?page=1 | 200 OK, 10 объектов |
+| GET | /api/movies/?page=2 | 200 OK, 1 объект |
+| GET | /api/movies/?page=3 | 404 Not Found |
+
+В демонстрационных данных содержится 11 объектов, включая
+два фильма с названием «Бегущий по лезвию», имеющих разные
+идентификаторы и годы выпуска.
