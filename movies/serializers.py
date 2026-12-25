@@ -28,7 +28,11 @@ class MovieSerializer(serializers.ModelSerializer):
 
 class ReviewSerializer(serializers.ModelSerializer):
 
-    rating = serializers.IntegerField(min_value=1, max_value=10)
+    rating = serializers.IntegerField(min_value=1, max_value=10, error_messages = {
+        "min_value": "Минимальная оценка — {min_value}.",
+        "max_value": "Максимальная оценка — {max_value}.",
+        "invalid": "Введите целое число от 1 до 10.",
+    })
 
     class Meta:
         model = Review
