@@ -32,12 +32,52 @@ class MovieResource(resources.ModelResource):
 
 @admin.register(Movie)
 class MovieAdmin(ExportMixin, SimpleHistoryAdmin):
+
+    list_display = (
+        "title",
+        "year",
+        "duration",
+        "is_series",
+        "archived"
+    )
+
+    search_fields = ("title",)
+
+    list_filter = (
+        "archived",
+        "is_series",
+        "genres",
+        "year"
+    )
+
+    fieldsets = (
+        ("Основные сведения", {
+            "fields": ("title", "year", "genres")
+        }),
+        ("Формат и длительность", {
+            "fields": ("is_series", "duration_min")
+        }),
+        ("Статус записи", {
+            "fields": ("archived",)
+        }),
+    )
+
+    filter_horizontal = ("genres",)
     
     history_list_display = ["duration_min"]
     resource_classes = [MovieResource]
     export_formats = [XLSX]
     skip_export_form = True
 
+    @admin.display(description="Длительность", ordering="duration_min")
+    def duration(self, movie):
+        hours, minutes = divmod(movie.duration_min, 60)
+
+        if hours:
+            return f"{hours} ч {minutes:02d} мин"
+
+        return f"{minutes} мин"
+    
     def get_export_queryset(self, request):
         queryset = super().get_export_queryset(request)
         return queryset.prefetch_related("genres").order_by("id")
