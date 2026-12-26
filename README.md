@@ -421,3 +421,63 @@ http://127.0.0.1:8000/admin/movies/movie/10/change/
 
 Продолжительность отображается в часах и минутах
 с помощью вычисляемого столбца duration().
+
+
+## 11. Написать два сложных запроса с помощью Q-объектовw
+
+Для выполнения сложных запросов используются Q-объекты
+из django.db.models.
+
+Запросы реализованы в файле movies/queries.py.
+
+Для проверки необходимо загрузить демонстрационные данные
+catalog, extra_movies и recent_movie.
+
+### Запуск оболочки Django
+
+```powershell
+python manage.py shell
+```
+
+### Первый запрос
+
+Получение неархивных фильмов продолжительностью от 90 минут
+или неархивных сериалов, вышедших после 2020 года.
+
+```python
+from movies.queries import long_movies_or_new_series
+
+first = long_movies_or_new_series()
+
+print(list(first.order_by("id").values_list("id", flat=True)))
+```
+
+Ожидаемый результат:
+
+```text
+[7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+```
+
+### Второй запрос
+
+Получение сериалов или премьер текущего года за выбранный
+период, исключая работы продолжительностью менее 45 минут.
+
+```python
+from movies.queries import series_or_premieres
+
+second = series_or_premieres(2017, 2026)
+
+print(list(second.order_by("id").values_list("id", flat=True)))
+```
+
+Ожидаемый результат в 2026 году:
+
+```text
+[8, 18]
+```
+
+Текущий год определяется автоматически с помощью localdate().year.
+
+Авторизация и запуск сервера для выполнения запросов
+не требуются.
