@@ -1,10 +1,45 @@
 from django.contrib import admin
 from .models import Genre, Movie, Review
 from simple_history.admin import SimpleHistoryAdmin
+from import_export.widgets import IntegerWidget
+from import_export import resources
+from import_export.admin import ExportMixin
+from import_export.fields import Field
+from import_export.formats.base_formats import XLSX
+
+
+class MovieResource(resources.ModelResource):
+
+    id = Field(attribute="id", column_name="ID", widget=IntegerWidget())
+    title = Field(attribute="title", column_name="Название")
+    genres = Field(column_name="Жанры")
+    year = Field(attribute="year", column_name="Год выпуска", widget=IntegerWidget())
+    is_series = Field(column_name="Тип")
+    duration_min = Field(
+        attribute="duration_min", column_name="Минуты", widget=IntegerWidget()
+    )
+
+    class Meta:
+        model = Movie
+        fields = ("id", "title", "genres", "year", "is_series", "duration_min")
+
+    def dehydrate_genres(self, movie):
+        return ", ".join(sorted(genre.name for genre in movie.genres.all()))
+
+    def dehydrate_is_series(self, movie):
+        return "Сериал" if movie.is_series else "Фильм"
+
 
 @admin.register(Movie)
-class MovieAdmin(SimpleHistoryAdmin):
+class MovieAdmin(ExportMixin, SimpleHistoryAdmin):
     
     history_list_display = ["duration_min"]
+    resource_classes = [MovieResource]
+    export_formats = [XLSX]
+    skip_export_form = True
+
+    def get_export_queryset(self, request):
+        queryset = super().get_export_queryset(request)
+        return queryset.prefetch_related("genres").order_by("id")
 
 admin.site.register([Genre, Review])

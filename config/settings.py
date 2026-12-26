@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'movies.apps.MoviesConfig',
     'django_filters',
     'simple_history',
+    'import_export',
 ]
 
 MIDDLEWARE = [
@@ -53,6 +54,8 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+IMPORT_EXPORT_EXPORT_PERMISSION_CODE = 'view'
 
 ROOT_URLCONF = 'config.urls'
 
