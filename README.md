@@ -6,6 +6,7 @@
 
 ## Используемые технологии
 
+- Python 3.12
 - asgiref==3.14.0
 - Django==5.2.20
 - django-filter==26.2
@@ -39,9 +40,13 @@ python -c "from django.core.management.utils import get_random_secret_key; print
 
 ## Подготовка базы данных
 
+При первой установке проекта выполнить миграции,
+загрузить демонстрационные данные и создать первоначальную
+историю изменений.
+
 ```powershell
 python manage.py migrate
-python manage.py loaddata catalog extra_movies
+python manage.py loaddata catalog extra_movies recent_movie
 python manage.py populate_history movies.Movie
 ```
 
@@ -195,10 +200,10 @@ OK
 | Метод | Адрес | Ожидаемый результат |
 |---|---|---|
 | GET | /api/movies/?page=1 | 200 OK, 10 объектов |
-| GET | /api/movies/?page=2 | 200 OK, 1 объект |
+| GET | /api/movies/?page=2 | 200 OK, 2 объект |
 | GET | /api/movies/?page=3 | 404 Not Found |
 
-В демонстрационных данных содержится 11 объектов, включая
+В демонстрационных данных содержится 12 объектов, включая
 два фильма с названием «Бегущий по лезвию», имеющих разные
 идентификаторы и годы выпуска.
 
@@ -727,3 +732,146 @@ python -m pylint movies config
 
 Итоговая оценка качества кода должна составлять
 не менее 9/10.
+
+
+## 16. Запустить проект локально и в Docker
+
+Проект поддерживает два способа запуска.
+В обоих случаях используется база данных SQLite.
+
+### Локальный запуск
+
+Для локального запуска необходим Python 3.12.
+
+Установка зависимостей, создание секретного ключа,
+применение миграций и загрузка демонстрационных данных
+описаны в разделе [Установка проекта](#установка-проекта)
+и последующих разделах инструкции.
+
+Для повторного запуска выполнить команды в PowerShell.
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python manage.py migrate
+python manage.py runserver
+```
+
+Для остановки сервера используется сочетание клавиш Ctrl+C.
+
+### Запуск в Docker
+
+Необходимо установить и запустить Docker Desktop.
+
+Если репозиторий ещё не скачан, выполнить команды.
+
+```powershell
+git clone https://github.com/RemDiaz/Django2026.dec-jan.git
+cd Django2026.dec-jan
+```
+
+Все последующие команды выполняются из корневой
+директории проекта.
+
+Перед запуском контейнера необходимо остановить
+локальный сервер Django и освободить порт 8000.
+
+#### Сборка образа и установка зависимостей
+
+```powershell
+docker compose build
+```
+
+#### Создание секретного ключа
+
+Выполняется один раз при первой установке.
+
+```powershell
+docker compose run --rm web python -c "from django.core.management.utils import get_random_secret_key; open('/data/.secret_key', 'x').write(get_random_secret_key())"
+```
+
+#### Применение миграций
+
+```powershell
+docker compose run --rm web python manage.py migrate
+```
+
+#### Загрузка демонстрационных данных
+
+```powershell
+docker compose run --rm web python manage.py loaddata catalog extra_movies recent_movie
+docker compose run --rm web python manage.py populate_history movies.Movie
+```
+
+#### Запуск контейнера
+
+```powershell
+docker compose up -d
+```
+
+#### Создание администратора
+
+```powershell
+docker compose exec web python manage.py createsuperuser
+```
+
+#### Создание тестовых пользователей
+
+```powershell
+docker compose exec web python manage.py shell
+```
+
+В оболочке Django выполнить команды.
+
+```python
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
+User.objects.create_user(username="UserAnna")
+User.objects.create_user(username="UserAlex")
+
+exit()
+```
+
+Установить пароли пользователей.
+
+```powershell
+docker compose exec web python manage.py changepassword UserAnna
+docker compose exec web python manage.py changepassword UserAlex
+```
+
+#### Проверка состояния контейнера
+
+```powershell
+docker compose ps
+```
+
+#### Остановка контейнера
+
+```powershell
+docker compose down
+```
+
+#### Повторный запуск
+
+```powershell
+docker compose up -d
+```
+
+База данных и секретный ключ сохраняются
+в именованном томе movies_data.
+
+#### Проверка запуска проекта
+
+После запуска любым из двух способов открыть каталог
+фильмов и сериалов без авторизации.
+
+http://127.0.0.1:8000/api/movies/
+
+Ожидаемый результат на чистой базе после загрузки
+демонстрационных данных — HTTP 200 OK, 12 записей
+в каталоге и 10 записей на первой странице.
+
+Административная панель доступна по адресу
+
+http://127.0.0.1:8000/admin/

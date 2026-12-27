@@ -1,0 +1,12 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DJANGO_DATA_DIR: /data
+    volumes:
+      - movies_data:/data
+
+volumes:
+  movies_data:
