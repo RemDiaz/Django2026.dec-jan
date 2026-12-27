@@ -10,13 +10,13 @@ from import_export.formats.base_formats import XLSX
 
 class MovieResource(resources.ModelResource):
 
-    id = Field(attribute="id", column_name="ID", widget=IntegerWidget())
+    id = Field(attribute="id", column_name="ID записи", widget=IntegerWidget())
     title = Field(attribute="title", column_name="Название")
     genres = Field(column_name="Жанры")
     year = Field(attribute="year", column_name="Год выпуска", widget=IntegerWidget())
-    is_series = Field(column_name="Тип")
+    is_series = Field(column_name="Тип записи")
     duration_min = Field(
-        attribute="duration_min", column_name="Минуты", widget=IntegerWidget()
+        attribute="duration_min", column_name="Длительность, мин", widget=IntegerWidget()
     )
 
     class Meta:
