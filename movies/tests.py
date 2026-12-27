@@ -1,3 +1,5 @@
+"""Проверки API отзывов."""
+
 from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
 
@@ -5,21 +7,24 @@ from .models import Review
 
 
 class ReviewAPITests(APITestCase):
+    """Проверяет создание отзывов и доступ к ним."""
     fixtures = ["catalog"]
 
     def setUp(self):
-        User = get_user_model()
+        user_model = get_user_model()
 
-        self.user_anna = User.objects.create_user(
+        self.user_anna = user_model.objects.create_user(
             username="UserAnna"
         )
-        self.user_alex = User.objects.create_user(
+        self.user_alex = user_model.objects.create_user(
             username="UserAlex"
         )
 
         self.url = "/api/reviews/"
 
     def post_review(self, rating):
+        """Отправляет отзыв с указанной оценкой."""
+
         data = {
             "movie": 7,
             "rating": rating,
@@ -29,6 +34,8 @@ class ReviewAPITests(APITestCase):
         return self.client.post(self.url, data, format="json")
 
     def check_rejected_rating(self, rating):
+        """Проверяет отказ без изменения сохранённых отзывов."""
+
         before = list(Review.objects.values())
 
         response = self.post_review(rating)
@@ -39,6 +46,8 @@ class ReviewAPITests(APITestCase):
         self.assertEqual(list(Review.objects.values()), before)
 
     def test_create_review(self):
+        """Проверяет сохранение отзыва с оценкой 10 и отказ при 11."""
+
         self.client.force_login(self.user_anna)
 
         response = self.post_review(10)
@@ -57,6 +66,8 @@ class ReviewAPITests(APITestCase):
         self.check_rejected_rating(11)
 
     def test_invalid_rating(self):
+        """Проверяет оценку 1 и отказ при нуле или дробном значении."""
+
         self.client.force_login(self.user_anna)
 
         response = self.post_review(1)
@@ -68,12 +79,16 @@ class ReviewAPITests(APITestCase):
         self.check_rejected_rating(7.5)
 
     def test_guest_cannot_create_review(self):
+        """Проверяет запрет на создание отзыва гостем."""
+
         response = self.post_review(10)
 
         self.assertEqual(response.status_code, 403)
         self.assertEqual(Review.objects.count(), 0)
 
     def test_only_own_reviews(self):
+        """Проверяет, что пользователь видит только свои отзывы."""
+
         own = Review.objects.create(
             owner=self.user_anna,
             movie_id=7,

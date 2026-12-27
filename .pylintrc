@@ -1,0 +1,10 @@
+[MAIN]
+load-plugins=pylint_django
+django-settings-module=config.settings
+ignore=migrations
+
+[FORMAT]
+max-line-length=100
+
+[DESIGN]
+ignored-parents=rest_framework.views.APIView

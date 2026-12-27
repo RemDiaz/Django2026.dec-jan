@@ -1,24 +1,28 @@
+"""API каталога и личных отзывов."""
+
+from django.utils.timezone import localdate
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import mixins, viewsets, status
-from rest_framework.response import Response
 from rest_framework.authentication import SessionAuthentication
+from rest_framework.decorators import action
+from rest_framework.filters import SearchFilter
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny, IsAuthenticated, DjangoModelPermissions
-from django_filters.rest_framework import DjangoFilterBackend
-from .filters import MovieFilter
-from rest_framework.filters import SearchFilter
-from django.utils.timezone import localdate
-from rest_framework.decorators import action
+from rest_framework.response import Response
 
+from .filters import MovieFilter
 from .models import Movie, Review
 from .serializers import MovieSerializer, ReviewSerializer, MovieReviewSerializer
 
 
 class MoviePagination(PageNumberPagination):
+    """Выводит по десять записей на странице."""
 
     page_size = 10
 
 
 class MovieViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
+    """Обрабатывает запросы к каталогу фильмов и сериалов."""
 
     queryset = Movie.objects.prefetch_related("genres").order_by("title", "id")
     serializer_class = MovieSerializer
@@ -33,7 +37,7 @@ class MovieViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
             return [DjangoModelPermissions()]
 
         return super().get_permissions()
-    
+
     def get_queryset(self):
         movies = super().get_queryset()
 
@@ -47,6 +51,8 @@ class MovieViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
 
     @action(detail=False, methods=["get"])
     def recent(self, request):
+        """Возвращает фильмы текущего года."""
+
         return self.list(request)
 
     @action(
@@ -57,7 +63,9 @@ class MovieViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
         authentication_classes=[SessionAuthentication],
         permission_classes=[IsAuthenticated],
     )
-    def create_reviews(self, request, pk=None):
+    def create_reviews(self, request, **_kwargs):
+        """Сохраняет отзыв пользователя о фильме из адреса запроса."""
+
         movie = self.get_object()
 
         serializer = self.get_serializer(data=request.data)
@@ -75,6 +83,7 @@ class ReviewViewSet(
     mixins.DestroyModelMixin,
     viewsets.GenericViewSet
 ):
+    """Позволяет просматривать, создавать и удалять свои отзывы."""
 
     serializer_class = ReviewSerializer
     authentication_classes = [SessionAuthentication]

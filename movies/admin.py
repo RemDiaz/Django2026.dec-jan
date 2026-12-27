@@ -1,14 +1,17 @@
+"""Администрирование каталога и экспорт в Excel."""
+
 from django.contrib import admin
-from .models import Genre, Movie, Review
-from simple_history.admin import SimpleHistoryAdmin
-from import_export.widgets import IntegerWidget
 from import_export import resources
 from import_export.admin import ExportMixin
 from import_export.fields import Field
 from import_export.formats.base_formats import XLSX
+from import_export.widgets import IntegerWidget
+from simple_history.admin import SimpleHistoryAdmin
+from .models import Genre, Movie, Review
 
 
 class MovieResource(resources.ModelResource):
+    """Определяет столбцы выгрузки каталога."""
 
     id = Field(attribute="id", column_name="ID записи", widget=IntegerWidget())
     title = Field(attribute="title", column_name="Название")
@@ -19,19 +22,24 @@ class MovieResource(resources.ModelResource):
         attribute="duration_min", column_name="Длительность, мин", widget=IntegerWidget()
     )
 
-    class Meta:
+    class Meta: # pylint: disable=too-few-public-methods
+        """Задаёт модель и поля для экспорта."""
+
         model = Movie
         fields = ("id", "title", "genres", "year", "is_series", "duration_min")
 
     def dehydrate_genres(self, movie):
+        """Объединяет названия жанров в алфавитном порядке."""
         return ", ".join(sorted(genre.name for genre in movie.genres.all()))
 
     def dehydrate_is_series(self, movie):
+        """Возвращает тип записи словами."""
         return "Сериал" if movie.is_series else "Фильм"
 
 
 @admin.register(Movie)
 class MovieAdmin(ExportMixin, SimpleHistoryAdmin):
+    """Настраивает список, форму и экспорт фильмов и сериалов."""
 
     list_display = (
         "title",
@@ -63,7 +71,6 @@ class MovieAdmin(ExportMixin, SimpleHistoryAdmin):
     )
 
     filter_horizontal = ("genres",)
-    
     history_list_display = ["duration_min"]
     resource_classes = [MovieResource]
     export_formats = [XLSX]
@@ -71,13 +78,14 @@ class MovieAdmin(ExportMixin, SimpleHistoryAdmin):
 
     @admin.display(description="Длительность", ordering="duration_min")
     def duration(self, movie):
+        """Показывает длительность в часах и минутах."""
         hours, minutes = divmod(movie.duration_min, 60)
 
         if hours:
             return f"{hours} ч {minutes:02d} мин"
 
         return f"{minutes} мин"
-    
+
     def get_export_queryset(self, request):
         queryset = super().get_export_queryset(request)
         return queryset.prefetch_related("genres").order_by("id")

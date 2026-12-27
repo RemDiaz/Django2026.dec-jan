@@ -6,3 +6,5 @@ djangorestframework==3.18.3
 django-import-export[xlsx]==4.4.8
 sqlparse==0.6.1
 tzdata==2026.6
+pylint==4.2.1
+pylint-django==2.8.0

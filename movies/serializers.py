@@ -1,9 +1,11 @@
-from rest_framework import serializers
+"""Сериализация данных каталога и отзывов."""
 
+from rest_framework import serializers
 from .models import Genre, Movie, Review
 
 
 class GenreSerializer(serializers.ModelSerializer):
+    """Возвращает идентификатор и название жанра."""
 
     class Meta:
         model = Genre
@@ -11,6 +13,7 @@ class GenreSerializer(serializers.ModelSerializer):
 
 
 class MovieSerializer(serializers.ModelSerializer):
+    """Представляет запись каталога вместе с жанрами."""
 
     genres = GenreSerializer(many=True, read_only=True)
 
@@ -27,6 +30,7 @@ class MovieSerializer(serializers.ModelSerializer):
         )
 
 class ReviewSerializer(serializers.ModelSerializer):
+    """Проверяет оценку и защищает поле автора от изменения."""
 
     rating = serializers.IntegerField(min_value=1, max_value=10, error_messages = {
         "min_value": "Минимальная оценка — {min_value}.",
@@ -40,4 +44,6 @@ class ReviewSerializer(serializers.ModelSerializer):
         read_only_fields = ("owner",)
 
 class MovieReviewSerializer(ReviewSerializer):
+    """Использует фильм из адреса запроса при создании отзыва."""
+
     movie = serializers.PrimaryKeyRelatedField(read_only=True)

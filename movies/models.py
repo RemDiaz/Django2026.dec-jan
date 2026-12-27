@@ -1,11 +1,14 @@
-from django.db import models
+"""Модели каталога и отзывов."""
+
 from django.conf import settings
-from simple_history.models import HistoricalRecords
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
+from django.db import models
 from django.utils.timezone import localdate
+from simple_history.models import HistoricalRecords
 
 def validate_year(value):
+    """Проверяет, что год выпуска находится между 1888 и текущим годом включительно."""
     current_year = localdate().year
 
     if not 1888 <= value <= current_year:
@@ -14,6 +17,7 @@ def validate_year(value):
         )
 
 class Genre(models.Model):
+    """Жанр фильма или сериала."""
 
     name = models.CharField(max_length=100)
 
@@ -22,6 +26,7 @@ class Genre(models.Model):
 
 
 class Movie(models.Model):
+    """Запись каталога с историей изменений."""
 
     title = models.CharField(max_length=200)
 
@@ -39,7 +44,6 @@ class Movie(models.Model):
     )
     is_series = models.BooleanField(default=False)
     archived = models.BooleanField(default=False)
-    
     history = HistoricalRecords()
 
     def __str__(self):
@@ -47,6 +51,7 @@ class Movie(models.Model):
 
 
 class Review(models.Model):
+    """Отзыв пользователя с оценкой от 1 до 10."""
 
     movie = models.ForeignKey(
         Movie,
