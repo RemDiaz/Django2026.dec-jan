@@ -1,4 +1,5 @@
-from rest_framework import mixins, viewsets
+from rest_framework import mixins, viewsets, status
+from rest_framework.response import Response
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny, IsAuthenticated, DjangoModelPermissions
@@ -9,7 +10,7 @@ from django.utils.timezone import localdate
 from rest_framework.decorators import action
 
 from .models import Movie, Review
-from .serializers import MovieSerializer, ReviewSerializer
+from .serializers import MovieSerializer, ReviewSerializer, MovieReviewSerializer
 
 
 class MoviePagination(PageNumberPagination):
@@ -47,6 +48,26 @@ class MovieViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
     @action(detail=False, methods=["get"])
     def recent(self, request):
         return self.list(request)
+
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path="create-reviews",
+        serializer_class=MovieReviewSerializer,
+        authentication_classes=[SessionAuthentication],
+        permission_classes=[IsAuthenticated],
+    )
+    def create_reviews(self, request, pk=None):
+        movie = self.get_object()
+
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(movie=movie, owner=request.user)
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_201_CREATED
+        )
 
 class ReviewViewSet(
     mixins.ListModelMixin,

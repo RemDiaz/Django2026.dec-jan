@@ -38,3 +38,6 @@ class ReviewSerializer(serializers.ModelSerializer):
         model = Review
         fields = ("id", "movie", "owner", "rating", "text")
         read_only_fields = ("owner",)
+
+class MovieReviewSerializer(ReviewSerializer):
+    movie = serializers.PrimaryKeyRelatedField(read_only=True)
