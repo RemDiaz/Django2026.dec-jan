@@ -1,7 +1,7 @@
 from rest_framework import mixins, viewsets
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated, DjangoModelPermissions
 from django_filters.rest_framework import DjangoFilterBackend
 from .filters import MovieFilter
 from rest_framework.filters import SearchFilter
@@ -17,7 +17,7 @@ class MoviePagination(PageNumberPagination):
     page_size = 10
 
 
-class MovieViewSet(viewsets.ReadOnlyModelViewSet):
+class MovieViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
 
     queryset = Movie.objects.prefetch_related("genres").order_by("title", "id")
     serializer_class = MovieSerializer
@@ -26,6 +26,13 @@ class MovieViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = [DjangoFilterBackend, SearchFilter]
     filterset_class = MovieFilter
     search_fields = ["title"]
+
+    def get_permissions(self):
+        if self.action == "create":
+            return [DjangoModelPermissions()]
+
+        return super().get_permissions()
+    
     def get_queryset(self):
         movies = super().get_queryset()
 

@@ -1,6 +1,17 @@
 from django.db import models
 from django.conf import settings
 from simple_history.models import HistoricalRecords
+from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
+from django.utils.timezone import localdate
+
+def validate_year(value):
+    current_year = localdate().year
+
+    if not 1888 <= value <= current_year:
+        raise ValidationError(
+            f"Год выпуска должен быть от 1888 до {current_year} включительно."
+        )
 
 class Genre(models.Model):
 
@@ -20,8 +31,12 @@ class Movie(models.Model):
         blank=True
     )
 
-    year = models.PositiveSmallIntegerField()
-    duration_min = models.PositiveIntegerField()
+    year = models.PositiveSmallIntegerField(
+        validators=[validate_year]
+    )
+    duration_min = models.PositiveIntegerField(
+        validators=[MinValueValidator(1)]
+    )
     is_series = models.BooleanField(default=False)
     archived = models.BooleanField(default=False)
     
