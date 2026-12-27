@@ -46,6 +46,16 @@ class MovieViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
                 year=localdate().year,
                 is_series=False
             )
+        if self.action == "list":
+            year = self.kwargs.get("year")
+
+            if year is not None:
+                movies = movies.filter(year=year)
+
+            title = self.request.query_params.get("title", "").strip()
+
+            if title:
+                movies = movies.filter(title=title)
 
         return movies
 

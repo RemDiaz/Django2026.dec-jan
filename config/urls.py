@@ -27,5 +27,8 @@ router.register("reviews", ReviewViewSet, basename="review")
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("api-auth/", include("rest_framework.urls")),
+    path("api/movies/year/<int:year>/",
+        MovieViewSet.as_view({"get": "list"}),
+        name="movies-by-year",),
     path("api/", include(router.urls)),
 ]
